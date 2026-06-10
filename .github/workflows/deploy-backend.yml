@@ -1,0 +1,47 @@
+name: Deploy Backend
+
+on:
+  push:
+    branches:
+      - develop
+      - uat
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infrastructure
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve environment
+        id: env
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "name=prod" >> "$GITHUB_OUTPUT"
+            echo "role=${{ secrets.AWS_ROLE_TO_ASSUME_PROD }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_name }}" = "uat" ]; then
+            echo "name=uat" >> "$GITHUB_OUTPUT"
+            echo "role=${{ secrets.AWS_ROLE_TO_ASSUME_UAT }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=dev" >> "$GITHUB_OUTPUT"
+            echo "role=${{ secrets.AWS_ROLE_TO_ASSUME_DEV }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ steps.env.outputs.role }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - run: npm install
+      - run: npx cdk deploy --all -c env=${{ steps.env.outputs.name }} --require-approval never

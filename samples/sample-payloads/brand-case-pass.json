@@ -1,0 +1,6 @@
+{
+  "application": { "brandName": "OLD TOM DISTILLERY" },
+  "ocrText": "Old Tom Distillery",
+  "expectedFieldStatus": "PASS",
+  "notes": "Case-only difference should pass after normalization."
+}

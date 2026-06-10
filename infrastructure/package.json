@@ -1,0 +1,24 @@
+{
+  "name": "treasury-assessment-infrastructure",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "synth": "cdk synth",
+    "synth:dev": "cdk synth -c env=dev",
+    "synth:uat": "cdk synth -c env=uat",
+    "synth:prod": "cdk synth -c env=prod",
+    "deploy:dev": "cdk deploy --all -c env=dev --require-approval never",
+    "deploy:uat": "cdk deploy --all -c env=uat --require-approval never",
+    "deploy:prod": "cdk deploy --all -c env=prod"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "aws-cdk": "^2.175.0",
+    "aws-cdk-lib": "^2.175.0",
+    "constructs": "^10.4.2",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}
